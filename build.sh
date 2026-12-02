@@ -34,12 +34,12 @@ install_packages() {
     sudo dnf install -y ${to_install[*]} > /dev/null 2>&1 || { echo "Error install packages"; exit 1; }
 }
 
+rm -rf ./build || true
+
 installed=$(dnf list installed | grep networkmanager-amneziawg | awk '{print $1}')
 dnf remove -y $installed || true
 
 install_packages ${awg_nm_deps[@]}
-
-rm -rf ./build || true
 
 awg_nm_update
 
@@ -47,6 +47,7 @@ restart_services
 #exit 0
 
 mkdir -p build && cd build
+#./scripts/build.sh --clean
 # System installation (for RPM packages)
 #
 cmake .. -DWITH_GTK3=OFF -DWITH_GTK4=OFF -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib64
