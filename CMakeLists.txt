@@ -37,6 +37,17 @@ endif()
 
 project(NetworkManager-amneziawg VERSION ${PROJECT_VERSION_STRING})
 
+# CPACK_RPM_PACKAGE_RELEASE default
+set(CPACK_RPM_PACKAGE_RELEASE "1")
+set(CPACK_DEBIAN_PACKAGE_RELEASE "1")
+
+# тег вида v0.9.12-3: чистый номер после версии = релиз пакета
+if(PROJECT_VERSION_SUFFIX MATCHES "^-([0-9]+)$")
+    set(CPACK_RPM_PACKAGE_RELEASE "${CMAKE_MATCH_1}")
+    set(CPACK_DEBIAN_PACKAGE_RELEASE "${CMAKE_MATCH_1}")
+    set(PROJECT_VERSION_SUFFIX "")
+endif()
+
 # Set full version string with suffix for packaging
 set(PROJECT_VERSION_FULL "${PROJECT_VERSION_STRING}${PROJECT_VERSION_SUFFIX}")
 

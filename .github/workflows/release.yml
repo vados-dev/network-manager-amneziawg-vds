@@ -1,5 +1,8 @@
 name: Build Release Packages
 
+permissions:
+  contents: write
+
 on:
   release:
     types: [published]
@@ -21,8 +24,14 @@ jobs:
         run: |
           dnf -y install dnf-plugins-core
           dnf config-manager --set-enabled crb
-          dnf check-update -y
-          dnf install -y cmake gcc g++ pkg-config NetworkManager-libnm-devel glib2-devel rpm-build
+          dnf check-update -y || true
+          dnf install -y cmake gcc g++ pkg-config git NetworkManager-libnm-devel glib2-devel rpm-build
+
+      - name: Install gh CLI
+        run: |
+          curl -fsSL https://cli.github.com/packages/rpm/gh-cli.repo \
+            -o /etc/yum.repos.d/gh-cli.repo
+          dnf -y install gh
 
       - name: Get version without v prefix
         id: version
@@ -45,31 +54,18 @@ jobs:
           cpack -G RPM \
             -D CPACK_PACKAGE_FILE_NAME="NetworkManager-amneziawg-${{ steps.version.outputs.version }}-amd64"
 
-      - name: Make versionless copies
+      - name: Make versionless copy
         run: |
-          cp "build/NetworkManager-amneziawg-${{ steps.version.outputs.version }}-amd64.rpm" \
-             build/NetworkManager-amneziawg.rpm
+          rpmfile=$(ls build/*.rpm | head -1)
+          cp "$rpmfile" build/NetworkManager-amneziawg.rpm
 
       - name: Upload RPM
-        uses: actions/upload-release-asset@v1
+        if: github.event_name == 'release'
+        run: gh release upload "$TAG" build/*.rpm --clobber
         env:
-          GITHUB_TOKEN: ${{ secrets.AMSTERNL }}
-        with:
-          upload_url: ${{ github.event.release.upload_url }}
-          asset_path: build/NetworkManager-amneziawg-${{ steps.version.outputs.version }}-amd64.rpm
-          asset_name: NetworkManager-amneziawg-${{ steps.version.outputs.version }}-amd64.rpm
-          asset_content_type: application/x-rpm
+          GH_TOKEN: ${{ secrets.AMSTERNL }}
+          TAG: ${{ github.event.release.tag_name || github.event.inputs.version }}
 
-      - name: Upload versionless RPM
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.AMSTERNL }}
-        with:
-          upload_url: ${{ github.event.release.upload_url }}
-          asset_path: build/NetworkManager-amneziawg.rpm
-          asset_name: NetworkManager-amneziawg.rpm
-          asset_content_type: application/x-rpm
-  
   build-deb:
     runs-on: ubuntu-24.04
     steps:
@@ -103,27 +99,14 @@ jobs:
           cpack -G DEB \
             -D CPACK_PACKAGE_FILE_NAME="network-manager-amneziawg_${{ steps.version.outputs.version }}_amd64"
 
-      - name: Make versionless copies
+      - name: Make versionless copy
         run: |
-          cp "build/network-manager-amneziawg_${{ steps.version.outputs.version }}_amd64.deb" \
-             build/network-manager-amneziawg.deb
+          debfile=$(ls build/*.deb | head -1)
+          cp "$debfile" build/network-manager-amneziawg.deb
 
       - name: Upload DEB
-        uses: actions/upload-release-asset@v1
+        if: github.event_name == 'release'
+        run: gh release upload "$TAG" build/*.deb --clobber
         env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ github.event.release.upload_url }}
-          asset_path: build/network-manager-amneziawg_${{ steps.version.outputs.version }}_amd64.deb
-          asset_name: network-manager-amneziawg_${{ steps.version.outputs.version }}_amd64.deb
-          asset_content_type: application/vnd.debian.binary-package
-
-      - name: Upload versionless DEB
-        uses: actions/upload-release-asset@v1
-        env:
-          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
-        with:
-          upload_url: ${{ github.event.release.upload_url }}
-          asset_path: build/network-manager-amneziawg.deb
-          asset_name: network-manager-amneziawg.deb
-          asset_content_type: application/vnd.debian.binary-package
+          GH_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+          TAG: ${{ github.event.release.tag_name || github.event.inputs.version }}
