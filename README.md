@@ -1,3 +1,16 @@
+### Проверить применён ли патч irfname-final.patch
+```bash
+strings /usr/libexec/nm-amneziawg-service | grep "UUID-based"
+```
+Сборка:
+
+```bash
+# аннотированный тег — предпочтительный вариант для релизов
+git tag -a v0.9.12-3 -m "ifname-final patch in tree"
+git push origin v0.9.12-3
+```
+
+
 # NetworkManager VPN Plugin for AmneziaWG
 
 [![CI Checks](https://github.com/amnezia-vpn/network-manager-amneziawg/actions/workflows/ci.yml/badge.svg)](https://github.com/amnezia-vpn/network-manager-amneziawg/actions/workflows/ci.yml)
