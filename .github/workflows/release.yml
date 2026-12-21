@@ -64,7 +64,8 @@ jobs:
         run: gh release upload "$TAG" build/*.rpm --clobber
         env:
           GH_TOKEN: ${{ secrets.AMSTERNL }}
-          TAG: ${{ github.event.release.tag_name || github.event.inputs.version }}
+          GH_REPO: ${{ github.repository }}
+          TAG: ${{ github.event.release.tag_name }}
 
   build-deb:
     runs-on: ubuntu-24.04
