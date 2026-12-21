@@ -61,6 +61,7 @@ jobs:
             -DWITH_GTK3=OFF \
             -DWITH_GTK4=OFF
           cmake --build .
+          cpack -G RPM
 
       - name: Make versionless copy
         run: |
@@ -110,6 +111,7 @@ jobs:
             -DWITH_GTK3=ON \
             -DWITH_GTK4=OFF
           cmake --build .
+          cpack -G RPM
 
       - name: Make versionless copy
         run: |
