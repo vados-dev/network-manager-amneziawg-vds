@@ -45,6 +45,11 @@ jobs:
           cpack -G RPM \
             -D CPACK_PACKAGE_FILE_NAME="NetworkManager-amneziawg-${{ steps.version.outputs.version }}-amd64"
 
+      - name: Make versionless copies
+        run: |
+          cp "build/NetworkManager-amneziawg-${{ steps.version.outputs.version }}-amd64.rpm" \
+             build/NetworkManager-amneziawg.rpm
+
       - name: Upload RPM
         uses: actions/upload-release-asset@v1
         env:
@@ -55,6 +60,16 @@ jobs:
           asset_name: NetworkManager-amneziawg-${{ steps.version.outputs.version }}-amd64.rpm
           asset_content_type: application/x-rpm
 
+      - name: Upload versionless RPM
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.AMSTERNL }}
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: build/NetworkManager-amneziawg.rpm
+          asset_name: NetworkManager-amneziawg.rpm
+          asset_content_type: application/x-rpm
+  
   build-deb:
     runs-on: ubuntu-24.04
     steps:
@@ -88,6 +103,11 @@ jobs:
           cpack -G DEB \
             -D CPACK_PACKAGE_FILE_NAME="network-manager-amneziawg_${{ steps.version.outputs.version }}_amd64"
 
+      - name: Make versionless copies
+        run: |
+          cp "build/network-manager-amneziawg_${{ steps.version.outputs.version }}_amd64.deb" \
+             build/network-manager-amneziawg.deb
+
       - name: Upload DEB
         uses: actions/upload-release-asset@v1
         env:
@@ -96,4 +116,14 @@ jobs:
           upload_url: ${{ github.event.release.upload_url }}
           asset_path: build/network-manager-amneziawg_${{ steps.version.outputs.version }}_amd64.deb
           asset_name: network-manager-amneziawg_${{ steps.version.outputs.version }}_amd64.deb
+          asset_content_type: application/vnd.debian.binary-package
+
+      - name: Upload versionless DEB
+        uses: actions/upload-release-asset@v1
+        env:
+          GITHUB_TOKEN: ${{ secrets.GITHUB_TOKEN }}
+        with:
+          upload_url: ${{ github.event.release.upload_url }}
+          asset_path: build/network-manager-amneziawg.deb
+          asset_name: network-manager-amneziawg.deb
           asset_content_type: application/vnd.debian.binary-package
