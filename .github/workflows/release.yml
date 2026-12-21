@@ -29,7 +29,7 @@ jobs:
           dnf -y install dnf-plugins-core
           dnf config-manager --set-enabled crb
           dnf check-update -y || true
-          dnf install -y cmake gcc g++ pkg-config git NetworkManager-libnm-devel glib2-devel rpm-build
+          dnf install -y cmake gcc g++ pkg-config git NetworkManager-libnm-devel glib2-devel rpm-build gettext
 
       - name: Install gh CLI
         run: |

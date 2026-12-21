@@ -7,8 +7,8 @@ systemctl restart NetworkManager
 
 awg_nm_update() { git fetch origin master; git pull origin master; }
 
-# gtk3-devel  "libnma-devel"
-awg_nm_deps=("gtk3-devel" "cmake" "gcc" "g++" "pkg-config" "intltool" "NetworkManager-libnm-devel" "glib2-devel" "gettext" "rpm-build")
+# "gtk3-devel" "libnma-devel"
+awg_nm_deps=("cmake" "gcc" "g++" "pkg-config" "intltool" "NetworkManager-libnm-devel" "glib2-devel" "gettext" "rpm-build")
 
 install_packages() {
     local packages=("$@")
@@ -50,7 +50,7 @@ mkdir -p build && cd build
 #./scripts/build.sh --clean
 # System installation (for RPM packages)
 #
-cmake .. -DWITH_GTK3=ON -DWITH_GTK4=ON -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib64
+cmake .. -DWITH_GTK3=OFF -DWITH_GTK4=OFF -DCMAKE_INSTALL_PREFIX=/usr -DCMAKE_INSTALL_LIBDIR=lib64
 cmake --build .
 cpack -G RPM
 #rpm -i NetworkManager-amneziawg-*.rpm
