@@ -9,7 +9,7 @@ dnf install -y "https://github.com/vados-dev/network-manager-amneziawg-vds/relea
 ```bash
 strings /usr/libexec/nm-amneziawg-service | grep "UUID-based"
 ```
-Сборка:
+### Сборка нового тега
 
 ```bash
 # аннотированный тег — предпочтительный вариант для релизов
@@ -17,11 +17,15 @@ git tag -a v0.9.12-3 -m "ifname-final patch in tree"
 git push origin v0.9.12-3
 ```
 
-Откат тэга:
+Потом релиз вручную
+
+### Откат тэга
 
 ```bash
 git fetch --prune origin "+refs/tags/*:refs/tags/*"
 ```
+
+Всё, дальше ориг:
 
 # NetworkManager VPN Plugin for AmneziaWG
 
