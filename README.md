@@ -1,4 +1,5 @@
 ### Проверить применён ли патч irfname-final.patch
+
 ```bash
 strings /usr/libexec/nm-amneziawg-service | grep "UUID-based"
 ```
@@ -10,6 +11,11 @@ git tag -a v0.9.12-3 -m "ifname-final patch in tree"
 git push origin v0.9.12-3
 ```
 
+Откат тэга:
+
+```bash
+git fetch --prune origin "+refs/tags/*:refs/tags/*"
+```
 
 # NetworkManager VPN Plugin for AmneziaWG
 
