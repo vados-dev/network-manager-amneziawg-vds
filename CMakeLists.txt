@@ -2,7 +2,7 @@ cmake_minimum_required(VERSION 3.13)
 
 # Get version from git tag if available, otherwise use default
 find_package(Git QUIET)
-set(PROJECT_VERSION_DEFAULT "0.9.12")
+set(PROJECT_VERSION_DEFAULT "0.9.5")
 set(PROJECT_VERSION_STRING "${PROJECT_VERSION_DEFAULT}")
 set(PROJECT_VERSION_SUFFIX "")
 
@@ -23,8 +23,6 @@ if(GIT_FOUND)
             set(PROJECT_VERSION_STRING "${CMAKE_MATCH_1}")
             if(CMAKE_MATCH_2)
                 set(PROJECT_VERSION_SUFFIX "${CMAKE_MATCH_2}")
-            else()
-                set(PROJECT_VERSION_SUFFIX "")
             endif()
         else()
             # Commit hash without tag, e.g., "28da31d-dirty" or "g1234567"
@@ -37,19 +35,16 @@ endif()
 
 project(NetworkManager-amneziawg VERSION ${PROJECT_VERSION_STRING})
 
-# CPACK_RPM_PACKAGE_RELEASE default
-set(CPACK_RPM_PACKAGE_RELEASE "1")
-set(CPACK_DEBIAN_PACKAGE_RELEASE "1")
-
-# тег вида v0.9.12-3: чистый номер после версии = релиз пакета
-if(PROJECT_VERSION_SUFFIX MATCHES "^-([0-9]+)$")
-    set(CPACK_RPM_PACKAGE_RELEASE "${CMAKE_MATCH_1}")
-    set(CPACK_DEBIAN_PACKAGE_RELEASE "${CMAKE_MATCH_1}")
-    set(PROJECT_VERSION_SUFFIX "")
-endif()
-
 # Set full version string with suffix for packaging
 set(PROJECT_VERSION_FULL "${PROJECT_VERSION_STRING}${PROJECT_VERSION_SUFFIX}")
+
+# Fork "-vds": tag v0.9.12-3 -> release "3.vds".
+# Commits after the tag bump it automatically
+# (describe "v0.9.12-5-gabcdef" -> "5.vds").
+set(PACKAGE_RELEASE "1")
+if(PROJECT_VERSION_SUFFIX MATCHES "^-([0-9]+)")
+    set(PACKAGE_RELEASE "${CMAKE_MATCH_1}")
+endif()
 
 enable_testing()
 
@@ -559,7 +554,7 @@ message("")
 
 # CPack common configuration
 set(CPACK_PACKAGE_NAME "NetworkManager-amneziawg")
-set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION_FULL}")
+set(CPACK_PACKAGE_VERSION "${PROJECT_VERSION_STRING}")
 set(CPACK_PACKAGE_DESCRIPTION_SUMMARY "NetworkManager VPN plugin for AmneziaWG")
 set(CPACK_PACKAGE_VENDOR "vovochka404")
 set(CPACK_DEBIAN_PACKAGE_MAINTAINER "Package Maintainer <maintainer@example.com>")
@@ -568,13 +563,15 @@ set(CPACK_PACKAGING_INSTALL_PREFIX "/usr")
 
 # CPack configuration for RPM
 set(CPACK_RPM_INSTALL_PREFIX "/usr")
+set(CPACK_RPM_PACKAGE_RELEASE "${PACKAGE_RELEASE}.vds")
 set(CPACK_RPM_PACKAGE_LICENSE "GPL-2.0-or-later")
 set(CPACK_RPM_PACKAGE_GROUP "System/Network")
 set(CPACK_RPM_PACKAGE_REQUIRES "NetworkManager >= 1.0, glib2 >= 2.0")
 
 # CPack configuration for DEB
 set(CPACK_DEBIAN_PACKAGE_NAME "network-manager-amneziawg")
-set(CPACK_DEBIAN_PACKAGE_VERSION "${PROJECT_VERSION_FULL}")
+set(CPACK_DEBIAN_PACKAGE_VERSION "${PROJECT_VERSION_STRING}")
+set(CPACK_DEBIAN_PACKAGE_RELEASE "${PACKAGE_RELEASE}.vds")
 set(CPACK_DEBIAN_PACKAGE_DESCRIPTION "NetworkManager VPN plugin for AmneziaWG")
 set(CPACK_DEBIAN_PACKAGE_SECTION "net")
 set(CPACK_DEBIAN_INSTALL_PREFIX "/usr")

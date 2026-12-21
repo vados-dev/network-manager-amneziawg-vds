@@ -17,6 +17,8 @@ jobs:
   build-rpm:
     runs-on: ubuntu-24.04
     container: quay.io/centos/centos:stream10
+    env:
+      GIT_DISCOVERY_ACROSS_FILESYSTEM: "1"
     steps:
       - uses: actions/checkout@v6
         with:
@@ -44,6 +46,9 @@ jobs:
 
       - name: Debug version source
         run: |
+          cd "$GITHUB_WORKSPACE"
+          pwd
+          ls -a .git 2>/dev/null || echo "NO .git"
           which git || echo "NO GIT"
           git describe --tags --always --dirty || echo "NO TAG VISIBLE"
 
@@ -56,10 +61,6 @@ jobs:
             -DWITH_GTK3=OFF \
             -DWITH_GTK4=OFF
           cmake --build .
-
-          # Build RPM with explicit filename
-          cpack -G RPM \
-            -D CPACK_PACKAGE_FILE_NAME="NetworkManager-amneziawg-${{ steps.version.outputs.version }}-amd64"
 
       - name: Make versionless copy
         run: |
@@ -109,10 +110,6 @@ jobs:
             -DWITH_GTK3=ON \
             -DWITH_GTK4=OFF
           cmake --build .
-
-          # Build DEB with explicit filename
-          cpack -G DEB \
-            -D CPACK_PACKAGE_FILE_NAME="network-manager-amneziawg_${{ steps.version.outputs.version }}_amd64"
 
       - name: Make versionless copy
         run: |
