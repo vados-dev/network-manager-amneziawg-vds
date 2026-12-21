@@ -61,7 +61,13 @@ jobs:
             -DWITH_GTK3=OFF \
             -DWITH_GTK4=OFF
           cmake --build .
-          cpack -G RPM
+          V="${{ steps.version.outputs.version }}"
+          BASE="${V%%-*}"
+          REL="${V#*-}"
+          if [ "$REL" = "$V" ]; then REL=1; fi
+          cpack -G RPM \
+            -D CPACK_PACKAGE_VERSION="$BASE" \
+            -D CPACK_RPM_PACKAGE_RELEASE="$REL.vds"
 
       - name: Make versionless copy
         run: |
@@ -111,7 +117,13 @@ jobs:
             -DWITH_GTK3=ON \
             -DWITH_GTK4=OFF
           cmake --build .
-          cpack -G RPM
+          V="${{ steps.version.outputs.version }}"
+          BASE="${V%%-*}"
+          REL="${V#*-}"
+          if [ "$REL" = "$V" ]; then REL=1; fi
+          cpack -G DEB \
+            -D CPACK_PACKAGE_VERSION="$BASE" \
+            -D CPACK_DEBIAN_PACKAGE_RELEASE="$REL.vds"
 
       - name: Make versionless copy
         run: |
