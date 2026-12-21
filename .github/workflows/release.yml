@@ -40,6 +40,11 @@ jobs:
           VERSION_NO_V="${VERSION#v}"
           echo "version=$VERSION_NO_V" >> $GITHUB_OUTPUT
 
+      - name: Debug version source
+        run: |
+          which git || echo "NO GIT"
+          git describe --tags --always --dirty || echo "NO TAG VISIBLE"
+
       - name: Build
         run: |
           mkdir build && cd build
@@ -71,6 +76,8 @@ jobs:
     runs-on: ubuntu-24.04
     steps:
       - uses: actions/checkout@v6
+        with:
+          fetch-depth: 0
 
       - name: Install dependencies
         run: |
